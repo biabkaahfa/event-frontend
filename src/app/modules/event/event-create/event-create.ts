@@ -40,6 +40,7 @@ export class EventCreateComponent {
   private snackBar = inject(MatSnackBar);
 
   submitting = signal(false);
+  imagePreview = signal<string | null>(null);
 
   eventForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(5)]],
@@ -49,6 +50,24 @@ export class EventCreateComponent {
     capacity: [10, [Validators.required, Validators.min(1)]],
     imageUrl: ['']
   });
+
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        this.imagePreview.set(base64);
+        this.eventForm.patchValue({ imageUrl: base64 });
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(): void {
+    this.imagePreview.set(null);
+    this.eventForm.patchValue({ imageUrl: '' });
+  }
 
   onSubmit(): void {
     if (this.eventForm.valid) {

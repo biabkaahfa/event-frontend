@@ -11,7 +11,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { EventService } from '../../../services/event.service';
-import { ApiResponse, Event } from '../../../interfaces/event.interface';
+import { ApiResponse, Event, PaginatedResponse } from '../../../interfaces/event.interface';
 
 @Component({
   selector: 'app-event-list',
@@ -36,6 +36,8 @@ export class EventListComponent implements OnInit {
   private eventService = inject(EventService);
   
   events = signal<Event[]>([]);
+  pagination = signal<PaginatedResponse<any> | null>(null);
+  currentPage = signal<number>(1);
   searchQuery = signal<string>('');
   loading = signal<boolean>(true);
 
@@ -52,16 +54,25 @@ export class EventListComponent implements OnInit {
     this.loadEvents();
   }
 
-  loadEvents(): void {
+  loadEvents(page: number = 1): void {
     this.loading.set(true);
-    this.eventService.getEvents().subscribe({
-      next: (data: Event[]) => {
-        this.events.set(data);
+    this.eventService.getEvents(page).subscribe({
+      next: (response) => {
+        this.events.set(response.data);
+        this.pagination.set(response.pagination);
+        this.currentPage.set(page);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
       }
     });
+  }
+
+  onPageChange(page: number): void {
+    if (page >= 1 && this.pagination() && page <= this.pagination()!.last_page) {
+      this.loadEvents(page);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -40,6 +40,11 @@ export class EventDetailComponent implements OnInit {
   loading = signal(true);
   submitting = signal(false);
   id!: number;
+
+  isFull = computed(() => {
+    const e = this.event();
+    return e ? e.registeredCount >= e.capacity : false;
+  });
 
   registrationForm = this.fb.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],

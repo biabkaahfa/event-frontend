@@ -70,7 +70,7 @@
             <mat-card-subtitle>Réservez votre place dès maintenant</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
-            @if (event()?.remainingSpots === 0) {
+            @if (isFull()) {
               <div class="full-warning">
                 <mat-icon>warning</mat-icon>
                 <p>Cet événement est complet. Nous ne pouvons plus accepter d'inscriptions.</p>

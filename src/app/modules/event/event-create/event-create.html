@@ -56,12 +56,30 @@
             <mat-error>Le lieu est obligatoire</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>URL de l'image de couverture</mat-label>
-            <input matInput formControlName="imageUrl" placeholder="https://...">
-            <mat-icon matSuffix>image</mat-icon>
-            <mat-hint>Laissez vide pour utiliser l'image par défaut</mat-hint>
-          </mat-form-field>
+          <div class="image-upload-section">
+            <h3>Image de couverture</h3>
+            <div class="drop-zone" (click)="fileInput.click()" [class.has-image]="imagePreview()">
+              <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" hidden>
+              
+              @if (imagePreview()) {
+                <img [src]="imagePreview()" alt="Preview" class="preview-img">
+                <div class="overlay">
+                  <mat-icon>edit</mat-icon>
+                  <span>Changer d'image</span>
+                </div>
+                <button mat-mini-fab color="warn" class="remove-btn" (click)="$event.stopPropagation(); removeImage()">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              } @else {
+                <mat-icon class="upload-icon">cloud_upload</mat-icon>
+                <span class="upload-text">Cliquez pour sélectionner une image</span>
+                <span class="upload-hint">Formats supportés : JPG, PNG (Max 5MB)</span>
+              }
+            </div>
+            <mat-error *ngIf="eventForm.get('imageUrl')?.touched && !imagePreview()">
+              Une image est recommandée pour votre événement
+            </mat-error>
+          </div>
         </div>
 
         <div class="form-actions">

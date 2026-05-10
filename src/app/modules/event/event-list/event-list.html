@@ -4,9 +4,9 @@
       <h1>Découvrez nos événements</h1>
       <p class="subtitle">Ne manquez pas les meilleures opportunités près de chez vous.</p>
     </div>
-    <mat-form-field appearance="outline" class="search-bar">
+    <mat-form-field appearance="outline" class="search-bar" subscriptSizing="dynamic">
       <mat-label>Rechercher un événement, un lieu...</mat-label>
-      <input matInput [(ngModel)]="searchQuery" placeholder="Ex: Hackathon, Paris...">
+      <input matInput [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
       <mat-icon matSuffix>search</mat-icon>
     </mat-form-field>
   </header>
@@ -64,5 +64,22 @@
         </div>
       }
     </div>
+
+    @if (pagination() && pagination()!.last_page > 1) {
+      <div class="pagination-container">
+        <button mat-stroked-button [disabled]="currentPage() === 1" (click)="onPageChange(currentPage() - 1)">
+          <mat-icon>chevron_left</mat-icon> Précédent
+        </button>
+        
+        <span class="page-info">
+          Page <strong>{{ currentPage() }}</strong> sur {{ pagination()!.last_page }}
+        </span>
+
+        <button mat-stroked-button [disabled]="currentPage() === pagination()!.last_page" (click)="onPageChange(currentPage() + 1)">
+          Suivant <mat-icon matSuffix>chevron_right</mat-icon>
+        </button>
+      </div>
+    }
+
   }
 </div>
