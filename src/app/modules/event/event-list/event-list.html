@@ -1,0 +1,68 @@
+<div class="container">
+  <header class="page-header">
+    <div class="title-section">
+      <h1>Découvrez nos événements</h1>
+      <p class="subtitle">Ne manquez pas les meilleures opportunités près de chez vous.</p>
+    </div>
+    <mat-form-field appearance="outline" class="search-bar">
+      <mat-label>Rechercher un événement, un lieu...</mat-label>
+      <input matInput [(ngModel)]="searchQuery" placeholder="Ex: Hackathon, Paris...">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </header>
+
+  @if (loading()) {
+    <div class="loader-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Chargement des événements...</p>
+    </div>
+  } @else {
+    <div class="event-grid">
+      @for (event of filteredEvents(); track event.id) {
+        <mat-card class="event-card">
+          <div class="card-image-wrapper">
+            <img mat-card-image [src]="event.imageUrl || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800&q=80'" [alt]="event.title">
+            @if (event.remainingSpots === 0) {
+              <div class="complet-overlay">
+                <span class="badge-complet">COMPLET</span>
+              </div>
+            }
+          </div>
+          
+          <mat-card-header>
+            <mat-card-title>{{ event.title }}</mat-card-title>
+            <mat-card-subtitle>
+              <mat-icon class="sub-icon">calendar_today</mat-icon> {{ event.date | date:'mediumDate' }}
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="location-info">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ event.location }}</span>
+            </div>
+            
+            <div class="spots-info">
+              <mat-icon [color]="event.remainingSpots < 5 ? 'warn' : 'primary'">event_seat</mat-icon>
+              <span [class.warn-text]="event.remainingSpots < 5">
+                {{ event.remainingSpots }} places restantes
+              </span>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+            <button mat-flat-button color="primary" [routerLink]="['/event', event.id]">
+              Voir détails
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>event_busy</mat-icon>
+          <h3>Aucun événement trouvé</h3>
+          <p>Essayez de modifier vos critères de recherche.</p>
+        </div>
+      }
+    </div>
+  }
+</div>

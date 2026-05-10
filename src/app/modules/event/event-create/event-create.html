@@ -1,0 +1,81 @@
+<div class="container">
+  <div class="header-nav">
+    <button mat-button routerLink="/event">
+      <mat-icon>arrow_back</mat-icon> Retour à la liste
+    </button>
+  </div>
+
+  <mat-card class="create-card">
+    <mat-card-header>
+      <mat-card-title>Organiser un nouvel événement</mat-card-title>
+      <mat-card-subtitle>Remplissez les informations ci-dessous pour publier votre événement.</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="event-form">
+        <div class="form-section">
+          <h3>Informations générales</h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Titre de l'événement</mat-label>
+            <input matInput formControlName="title" placeholder="Ex: Hackathon Innovation 2026">
+            <mat-hint>Minimum 5 caractères</mat-hint>
+            <mat-error>Titre requis (min. 5 caractères)</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description détaillée</mat-label>
+            <textarea matInput formControlName="description" rows="6" placeholder="Décrivez l'événement, le programme..."></textarea>
+            <mat-hint>Minimum 20 caractères</mat-hint>
+            <mat-error>Description requise (min. 20 caractères)</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-section">
+          <h3>Logistique & Capacité</h3>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Date de l'événement</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="date">
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error>Date obligatoire</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre de places maximum</mat-label>
+              <input matInput type="number" formControlName="capacity">
+              <mat-icon matPrefix>group</mat-icon>
+              <mat-error>Capacité minimum : 1</mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Lieu / Adresse</mat-label>
+            <input matInput formControlName="location" placeholder="Ex: Palais des Congrès, Paris">
+            <mat-icon matSuffix>location_on</mat-icon>
+            <mat-error>Le lieu est obligatoire</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>URL de l'image de couverture</mat-label>
+            <input matInput formControlName="imageUrl" placeholder="https://...">
+            <mat-icon matSuffix>image</mat-icon>
+            <mat-hint>Laissez vide pour utiliser l'image par défaut</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/event" [disabled]="submitting()">Annuler</button>
+          <button mat-flat-button color="primary" type="submit" 
+                  [disabled]="eventForm.invalid || submitting()" class="submit-btn">
+            @if (submitting()) {
+              <mat-spinner diameter="24"></mat-spinner>
+            } @else {
+              Publier l'événement
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

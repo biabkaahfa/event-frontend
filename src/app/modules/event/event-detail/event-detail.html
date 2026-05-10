@@ -1,0 +1,113 @@
+<div class="container">
+  @if (loading()) {
+    <div class="loader-container">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Chargement des détails...</p>
+    </div>
+  } @else if (event()) {
+    <div class="header-nav">
+      <button mat-button routerLink="/event">
+        <mat-icon>arrow_back</mat-icon> Retour aux événements
+      </button>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Main Content -->
+      <section class="main-info">
+        <div class="event-image">
+          <img [src]="event()?.imageUrl || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1200&q=80'" [alt]="event()?.title">
+        </div>
+        
+        <div class="text-content">
+          <h1 class="event-title">{{ event()?.title }}</h1>
+          <div class="meta-data">
+            <div class="meta-item">
+              <mat-icon>calendar_today</mat-icon>
+              <span>{{ event()?.date | date:'fullDate' }}</span>
+            </div>
+            <div class="meta-item">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ event()?.location }}</span>
+            </div>
+          </div>
+
+          <div class="description-section">
+            <h2>À propos de cet événement</h2>
+            <p>{{ event()?.description }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar Info & Form -->
+      <aside class="sidebar">
+        <mat-card class="status-card">
+          <mat-card-header>
+            <mat-card-title>Disponibilité</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="stat-grid">
+              <div class="stat-item">
+                <span class="label">Capacité totale</span>
+                <span class="value">{{ event()?.capacity }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="label">Inscrits</span>
+                <span class="value">{{ event()?.registeredCount }}</span>
+              </div>
+              <div class="stat-item highlight">
+                <span class="label">Places restantes</span>
+                <span class="value" [class.danger]="event()?.remainingSpots === 0">
+                  {{ event()?.remainingSpots }}
+                </span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="registration-card">
+          <mat-card-header>
+            <mat-card-title>S'inscrire</mat-card-title>
+            <mat-card-subtitle>Réservez votre place dès maintenant</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (event()?.remainingSpots === 0) {
+              <div class="full-warning">
+                <mat-icon>warning</mat-icon>
+                <p>Cet événement est complet. Nous ne pouvons plus accepter d'inscriptions.</p>
+              </div>
+            } @else {
+              <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" class="registration-form">
+                <mat-form-field appearance="outline">
+                  <mat-label>Prénom</mat-label>
+                  <input matInput formControlName="firstName">
+                  <mat-error>Le prénom est obligatoire</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Nom</mat-label>
+                  <input matInput formControlName="lastName">
+                  <mat-error>Le nom est obligatoire</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" formControlName="email">
+                  <mat-error>Veuillez entrer un email valide</mat-error>
+                </mat-form-field>
+
+                <button mat-flat-button color="primary" type="submit" 
+                        [disabled]="registrationForm.invalid || submitting()" class="submit-btn">
+                  @if (submitting()) {
+                    <mat-spinner diameter="24"></mat-spinner>
+                  } @else {
+                    Confirmer mon inscription
+                  }
+                </button>
+              </form>
+            }
+          </mat-card-content>
+        </mat-card>
+      </aside>
+    </div>
+  }
+</div>
